@@ -1,28 +1,25 @@
-import OpenAI from "openai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 export async function POST(request) {
   try {
-    console.log("KEY exists?", !!process.env.OPENAI_API_KEY);
+    console.log("KEY exists?", !!process.env.GEMINI_API_KEY);
 
     const { message } = await request.json();
     console.log("User message:", message);
 
-    const completion = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
-      messages: [{ role: "user", content: message }],
-    });
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-    console.log("OpenAI response:", completion.choices[0].message);
+    const result = await model.generateContent(message);
+
+    console.log("Gemini response:", result.response.text());
 
     return Response.json({
-      response: completion.choices[0].message.content,
+      response: result.response.text(),
     });
   } catch (error) {
-    console.error("Chat API error:", error);
+    console.error("Gemini API error:", error);
     return Response.json(
       { error: error.message || "Something went wrong" },
       { status: 500 }
